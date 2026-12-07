@@ -1,0 +1,20 @@
+@model Hall
+@{ ViewData["Title"] = Model.Id == 0 ? "Нова зала" : "Редакция на зала"; }
+<h2 class="page-title">@ViewData["Title"]</h2>
+<form asp-action="Save" method="post" class="form-card">
+  <input type="hidden" asp-for="Id" />
+  <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+  <div class="row g-3">
+    <div class="col-md-6"><label asp-for="Name" class="form-label"></label><input asp-for="Name" class="form-control" maxlength="50" /><span asp-validation-for="Name" class="text-danger"></span></div>
+    <div class="col-md-2"><label asp-for="Floor" class="form-label"></label><input asp-for="Floor" class="form-control" min="0" max="10" /><span asp-validation-for="Floor" class="text-danger"></span></div>
+    <div class="col-md-4"><label asp-for="Capacity" class="form-label"></label><input asp-for="Capacity" class="form-control" min="1" max="1000" /><span asp-validation-for="Capacity" class="text-danger"></span></div>
+    <div class="col-md-6"><label asp-for="ExtraFee" class="form-label"></label><input asp-for="ExtraFee" type="number" class="form-control" min="0" max="100" step="0.5" /><span asp-validation-for="ExtraFee" class="text-danger"></span></div>
+    <div class="col-md-6 d-flex align-items-end"><div class="form-check"><input asp-for="Has3D" class="form-check-input" /><label asp-for="Has3D" class="form-check-label"></label></div></div>
+    <div class="col-12"><label asp-for="Description" class="form-label"></label><textarea asp-for="Description" class="form-control" rows="2" maxlength="300"></textarea><span asp-validation-for="Description" class="text-danger"></span></div>
+  </div>
+  <div class="mt-4 text-end">
+    <a asp-action="Index" class="btn btn-outline-secondary">Отказ</a>
+    <button class="btn btn-primary">Запази</button>
+  </div>
+</form>
+@section Scripts { <partial name="_ValidationScripts" /> }

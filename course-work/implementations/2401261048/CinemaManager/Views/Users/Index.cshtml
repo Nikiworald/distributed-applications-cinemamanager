@@ -1,0 +1,32 @@
+@model ListViewModel<UserRow>
+@{ ViewData["Title"] = "Потребители и права"; }
+<h2 class="page-title">👥 Потребители и права</h2>
+<partial name="_ListControls" model="Model" />
+<div class="table-card">
+<table class="table align-middle">
+  <thead><tr><th></th><th>Имейл</th><th>Роля</th></tr></thead>
+  <tbody>
+  @foreach (var u in Model.Items)
+  {
+    <tr>
+      <td class="text-nowrap">
+        <form asp-action="SetRole" method="post" class="d-inline">
+          <input type="hidden" name="id" value="@u.Id" />
+          <input type="hidden" name="role" value="@(u.Role == Roles.Admin ? Roles.User : Roles.Admin)" />
+          <button class="btn btn-sm btn-primary">@(u.Role == Roles.Admin ? "Направи потребител" : "Направи администратор")</button>
+        </form>
+        <form asp-action="Delete" method="post" class="d-inline" onsubmit="return confirm('Сигурни ли сте?')">
+          <input type="hidden" name="id" value="@u.Id" />
+          <button class="btn btn-sm btn-danger">Изтрий</button>
+        </form>
+      </td>
+      <td>@u.Email</td>
+      <td><span class="badge @(u.Role == Roles.Admin ? "bg-danger" : "bg-secondary")">@u.Role</span></td>
+    </tr>
+  }
+  </tbody>
+</table>
+</div>
+<div class="bottom-bar">
+  <partial name="_Pager" model="Model" />
+</div>
