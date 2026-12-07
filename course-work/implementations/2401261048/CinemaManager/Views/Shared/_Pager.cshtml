@@ -1,0 +1,12 @@
+@model PagerInfo
+@if (Model.Advanced && Model.TotalPages > 1)
+{
+  <nav><ul class="pagination">
+    @for (var i = 1; i <= Model.TotalPages; i++)
+    {
+      <li class="page-item @(i == Model.Page ? "active" : "")">
+        <a class="page-link" asp-action="Index" asp-route-page="@i" asp-route-search="@Model.Search" asp-route-filter="@Model.Filter" asp-route-sort="@Model.Sort">@i</a>
+      </li>
+    }
+  </ul></nav>
+}

@@ -1,0 +1,30 @@
+@model ListViewModel<Hall>
+@{ ViewData["Title"] = "Зали"; var admin = User.IsInRole(Roles.Admin); }
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2>Зали</h2>
+  @if (admin) { <a asp-action="Create" class="btn btn-success">+ Нова зала</a> }
+</div>
+<partial name="_ListControls" model="Model" />
+<table class="table table-striped align-middle">
+  <thead><tr><th>Име</th><th>Капацитет</th><th>Етаж</th><th>3D</th><th>Доплащане</th><th>Описание</th>@if (admin) {<th></th>}</tr></thead>
+  <tbody>
+  @foreach (var h in Model.Items)
+  {
+    <tr>
+      <td>@h.Name</td><td>@h.Capacity</td><td>@h.Floor</td><td>@(h.Has3D ? "Да" : "Не")</td>
+      <td>@h.ExtraFee.ToString("0.00") лв.</td><td>@h.Description</td>
+      @if (admin)
+      {
+        <td class="text-end">
+          <a asp-action="Edit" asp-route-id="@h.Id" class="btn btn-sm btn-primary">Редакция</a>
+          <form asp-action="Delete" asp-route-id="@h.Id" method="post" class="d-inline" onsubmit="return confirm('Сигурни ли сте?')">
+            <button class="btn btn-sm btn-danger">Изтрий</button>
+          </form>
+        </td>
+      }
+    </tr>
+  }
+  @if (!Model.Items.Any()) { <tr><td colspan="7" class="text-center text-muted">Няма резултати.</td></tr> }
+  </tbody>
+</table>
+<partial name="_Pager" model="Model" />

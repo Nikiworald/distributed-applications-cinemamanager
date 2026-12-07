@@ -1,0 +1,31 @@
+@model ListViewModel<Movie>
+@{ ViewData["Title"] = "Филми"; var admin = User.IsInRole(Roles.Admin); }
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2>Филми</h2>
+  @if (admin) { <a asp-action="Create" class="btn btn-success">+ Нов филм</a> }
+</div>
+<partial name="_ListControls" model="Model" />
+<table class="table table-striped align-middle">
+  <thead><tr><th>Заглавие</th><th>Жанр</th><th>Мин.</th><th>Рейтинг</th><th>Премиера</th><th>В програмата</th>@if (admin) {<th></th>}</tr></thead>
+  <tbody>
+  @foreach (var m in Model.Items)
+  {
+    <tr>
+      <td title="@m.Description">@m.Title</td><td>@m.Genre</td><td>@m.DurationMinutes</td>
+      <td>@m.Rating.ToString("0.0")</td><td>@m.ReleaseDate.ToString("dd.MM.yyyy")</td>
+      <td>@(m.IsActive ? "Да" : "Не")</td>
+      @if (admin)
+      {
+        <td class="text-end">
+          <a asp-action="Edit" asp-route-id="@m.Id" class="btn btn-sm btn-primary">Редакция</a>
+          <form asp-action="Delete" asp-route-id="@m.Id" method="post" class="d-inline" onsubmit="return confirm('Сигурни ли сте?')">
+            <button class="btn btn-sm btn-danger">Изтрий</button>
+          </form>
+        </td>
+      }
+    </tr>
+  }
+  @if (!Model.Items.Any()) { <tr><td colspan="7" class="text-center text-muted">Няма резултати.</td></tr> }
+  </tbody>
+</table>
+<partial name="_Pager" model="Model" />
