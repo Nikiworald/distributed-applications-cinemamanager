@@ -39,6 +39,13 @@ dotnet restore
 dotnet run
 ```
 Отворете адреса, изписан в конзолата (напр. `http://localhost:5000`). Нужен е работещ MySQL сървър; настройте потребител/парола в `appsettings.json`. Базата `cinema` и демо данните се създават автоматично при първо стартиране.
+## Инсталация и стартиране на тестове
+Изисквания: [.NET 9 SDK](https://dotnet.microsoft.com/download)
+
+```bash
+cd course-work/implementations/2401261048/CinemaManager.Tests
+dotnet test
+```
 
 ## Структура на проекта
 - `Controllers` – само приемат заявките и викат услугите
