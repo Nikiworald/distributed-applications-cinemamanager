@@ -40,6 +40,20 @@ dotnet run
 ```
 Отворете адреса, изписан в конзолата (напр. `http://localhost:5000`). Нужен е работещ MySQL сървър; настройте потребител/парола в `appsettings.json`. Базата `cinema` и демо данните се създават автоматично при първо стартиране.
 
+## Структура на проекта
+- `Controllers` – само приемат заявките и викат услугите
+- `Services` – бизнес логика и достъп до базата през интерфейси (`IMovieService`, `IHallService`, `IScreeningService`, `IUserService`); регистрирани са в `Program.cs`
+- `Models`, `Data`, `Views`, `wwwroot/css/site.css` – модели, DbContext + начални данни, изгледи и стилове
+
+Търсенето, сортирането и странирането се изпълняват в SQL (`Where`/`OrderBy`/`Skip`/`Take`), а не в паметта.
+
+## Unit тестове
+В папка `CinemaManager.Tests` (xUnit + EF Core InMemory, не е нужен MySQL):
+```bash
+cd ../CinemaManager.Tests
+dotnet test
+```
+
 ## Бележки
 - Търсенето е без значение от регистъра и работи и за кирилица.
 - Изтриване на филм/зала с прожекции е блокирано (Restrict) и се показва съобщение.

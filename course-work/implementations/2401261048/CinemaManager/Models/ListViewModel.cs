@@ -19,12 +19,10 @@ public class ListViewModel<T> : PagerInfo
 {
     public List<T> Items { get; set; } = new();
 
-    public void SetItems(IEnumerable<T> source, int page)
+    public void SetItems(List<T> items, int page, int totalPages)
     {
-        var list = source.ToList();
-        if (!Advanced) { Items = list; return; }
-        TotalPages = Math.Max(1, (int)Math.Ceiling(list.Count / (double)PageSize));
-        Page = Math.Clamp(page, 1, TotalPages);
-        Items = list.Skip((Page - 1) * PageSize).Take(PageSize).ToList();
+        Items = items;
+        Page = page;
+        TotalPages = totalPages;
     }
 }

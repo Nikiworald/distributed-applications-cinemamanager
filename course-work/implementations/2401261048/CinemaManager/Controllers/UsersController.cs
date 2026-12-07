@@ -1,5 +1,5 @@
-using CinemaManager.Helpers;
 using CinemaManager.Models;
+using CinemaManager.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -8,7 +8,7 @@ namespace CinemaManager.Controllers;
 
 ///  достъп само за администратори
 [Authorize(Roles = Roles.Admin)]
-public class UsersController(UserManager<IdentityUser> users) : Controller
+public class UsersController(UserManager<IdentityUser> users, IUserService userService) : Controller
 {
     public async Task<IActionResult> Index(string? search, string? filter, string? sort, int page = 1)
     {
@@ -18,20 +18,8 @@ public class UsersController(UserManager<IdentityUser> users) : Controller
             SearchLabel = "Имейл", FilterLabel = "Роля (Administrator / User)",
             SortOptions = new() { ["email"] = "Имейл (А-Я)", ["email_desc"] = "Имейл (Я-А)", ["role"] = "Роля" }
         };
-        var rows = new List<UserRow>();
-        foreach (var u in users.Users.ToList())
-        {
-            var roles = await users.GetRolesAsync(u);
-            rows.Add(new UserRow { Id = u.Id, Email = u.Email ?? "", Role = roles.FirstOrDefault() ?? "—" });
-        }
-        IEnumerable<UserRow> q = rows.Where(r => r.Email.Has(search) && r.Role.Has(filter));
-        q = sort switch
-        {
-            "email_desc" => q.OrderByDescending(r => r.Email),
-            "role" => q.OrderBy(r => r.Role).ThenBy(r => r.Email),
-            _ => q.OrderBy(r => r.Email)
-        };
-        vm.SetItems(q, page);
+        var result = await userService.GetPageAsync(search, filter, sort, page);
+        vm.SetItems(result.Items, result.Page, result.TotalPages);
         return View(vm);
     }
 

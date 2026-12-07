@@ -1,24 +1,33 @@
 @model PagerInfo
 @if (Model.Advanced)
 {
-  <form method="get" class="row g-2 mb-3">
-    <div class="col-md-3"><input name="search" value="@Model.Search" class="form-control" placeholder="@Model.SearchLabel" /></div>
-    <div class="col-md-3"><input name="filter" value="@Model.Filter" class="form-control" placeholder="@Model.FilterLabel" /></div>
-    <div class="col-md-3">
-      <select name="sort" class="form-select">
-        @foreach (var o in Model.SortOptions)
-        {
-          <option value="@o.Key" selected="@(o.Key == Model.Sort)">@o.Value</option>
-        }
-      </select>
-    </div>
-    <div class="col-md-3">
-      <button class="btn btn-primary">Търси</button>
-      <a asp-action="Index" class="btn btn-outline-secondary">Изчисти</a>
+  <form method="get" class="filter-box">
+    <div class="row g-2 align-items-end">
+      <div class="col-md-4">
+        <label class="form-label small mb-1">Сортиране</label>
+        <select name="sort" class="form-select">
+          @foreach (var o in Model.SortOptions)
+          {
+            <option value="@o.Key" selected="@(o.Key == Model.Sort)">@o.Value</option>
+          }
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small mb-1">@Model.SearchLabel</label>
+        <input name="search" value="@Model.Search" class="form-control" />
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small mb-1">@Model.FilterLabel</label>
+        <input name="filter" value="@Model.Filter" class="form-control" />
+      </div>
+      <div class="col-md-2 d-flex gap-1">
+        <button class="btn btn-primary">Търси</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">✕</a>
+      </div>
     </div>
   </form>
 }
 else
 {
-  <div class="alert alert-info">Влезте в профила си, за да използвате търсене, сортиране и странициране.</div>
+  <div class="alert alert-warning">Влезте в профила си, за да използвате търсене, сортиране и странициране.</div>
 }

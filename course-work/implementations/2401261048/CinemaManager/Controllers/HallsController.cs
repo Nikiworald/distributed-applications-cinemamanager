@@ -1,22 +1,20 @@
-using CinemaManager.Data;
-using CinemaManager.Helpers;
 using CinemaManager.Models;
+using CinemaManager.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 
 namespace CinemaManager.Controllers;
 
 [Authorize(Roles = Roles.Admin)]
-public class HallsController(AppDbContext db) : Controller
+public class HallsController(IHallService halls) : Controller
 {
     [AllowAnonymous]
     public async Task<IActionResult> Index(string? search, string? filter, string? sort, int page = 1)
     {
-        var adv = User.Identity?.IsAuthenticated == true;
         var vm = new ListViewModel<Hall>
         {
-            Advanced = adv, Search = search, Filter = filter, Sort = sort,
+            Advanced = User.Identity?.IsAuthenticated == true,
+            Search = search, Filter = filter, Sort = sort,
             SearchLabel = "Име на зала", FilterLabel = "Мин. капацитет",
             SortOptions = new()
             {
@@ -24,20 +22,16 @@ public class HallsController(AppDbContext db) : Controller
                 ["capacity"] = "Капацитет (нарастващ)", ["floor"] = "Етаж"
             }
         };
-        IEnumerable<Hall> q = await db.Halls.AsNoTracking().OrderBy(h => h.Id).ToListAsync();
-        if (adv)
+
+        if (vm.Advanced)
         {
-            q = q.Where(h => h.Name.Has(search));
-            if (int.TryParse(filter, out var min)) q = q.Where(h => h.Capacity >= min);
-            q = sort switch
-            {
-                "capacity_desc" => q.OrderByDescending(h => h.Capacity),
-                "capacity" => q.OrderBy(h => h.Capacity),
-                "floor" => q.OrderBy(h => h.Floor),
-                _ => q.OrderBy(h => h.Name)
-            };
+            var result = await halls.GetPageAsync(search, filter, sort, page);
+            vm.SetItems(result.Items, result.Page, result.TotalPages);
         }
-        vm.SetItems(q, page);
+        else
+        {
+            vm.Items = await halls.GetAllAsync();
+        }
         return View(vm);
     }
 
@@ -45,7 +39,7 @@ public class HallsController(AppDbContext db) : Controller
 
     public async Task<IActionResult> Edit(int id)
     {
-        var h = await db.Halls.FindAsync(id);
+        var h = await halls.GetAsync(id);
         return h == null ? NotFound() : View("Form", h);
     }
 
@@ -53,8 +47,7 @@ public class HallsController(AppDbContext db) : Controller
     public async Task<IActionResult> Save(Hall h)
     {
         if (!ModelState.IsValid) return View("Form", h);
-        if (h.Id == 0) db.Halls.Add(h); else db.Halls.Update(h);
-        await db.SaveChangesAsync();
+        await halls.SaveAsync(h);
         TempData["Success"] = "Залата е запазена.";
         return RedirectToAction(nameof(Index));
     }
@@ -62,13 +55,8 @@ public class HallsController(AppDbContext db) : Controller
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Delete(int id)
     {
-        var h = await db.Halls.FindAsync(id);
-        if (h != null)
-        {
-            if (await db.Screenings.AnyAsync(s => s.HallId == id))
-                TempData["Error"] = "В залата има прожекции и тя не може да бъде изтрита.";
-            else { db.Halls.Remove(h); await db.SaveChangesAsync(); TempData["Success"] = "Залата е изтрита."; }
-        }
+        if (await halls.DeleteAsync(id)) TempData["Success"] = "Залата е изтрита.";
+        else TempData["Error"] = "В залата има прожекции и тя не може да бъде изтрита.";
         return RedirectToAction(nameof(Index));
     }
 }

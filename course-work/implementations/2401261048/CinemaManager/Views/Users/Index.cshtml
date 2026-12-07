@@ -1,16 +1,15 @@
 @model ListViewModel<UserRow>
 @{ ViewData["Title"] = "Потребители и права"; }
-<h2>Управление на потребители и права</h2>
+<h2 class="page-title">👥 Потребители и права</h2>
 <partial name="_ListControls" model="Model" />
-<table class="table table-striped align-middle">
-  <thead><tr><th>Имейл</th><th>Роля</th><th></th></tr></thead>
+<div class="table-card">
+<table class="table align-middle">
+  <thead><tr><th></th><th>Имейл</th><th>Роля</th></tr></thead>
   <tbody>
   @foreach (var u in Model.Items)
   {
     <tr>
-      <td>@u.Email</td>
-      <td><span class="badge @(u.Role == Roles.Admin ? "bg-danger" : "bg-secondary")">@u.Role</span></td>
-      <td class="text-end">
+      <td class="text-nowrap">
         <form asp-action="SetRole" method="post" class="d-inline">
           <input type="hidden" name="id" value="@u.Id" />
           <input type="hidden" name="role" value="@(u.Role == Roles.Admin ? Roles.User : Roles.Admin)" />
@@ -21,8 +20,13 @@
           <button class="btn btn-sm btn-danger">Изтрий</button>
         </form>
       </td>
+      <td>@u.Email</td>
+      <td><span class="badge @(u.Role == Roles.Admin ? "bg-danger" : "bg-secondary")">@u.Role</span></td>
     </tr>
   }
   </tbody>
 </table>
-<partial name="_Pager" model="Model" />
+</div>
+<div class="bottom-bar">
+  <partial name="_Pager" model="Model" />
+</div>
